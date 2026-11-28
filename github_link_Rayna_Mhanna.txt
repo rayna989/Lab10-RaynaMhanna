@@ -1,2 +1,14 @@
 Rayna Mhanna - 202404585
-Lab 10 GitHub repository: https://github.com/rayna989/Lab10-RaynaMhanna
+Lab 10: Jenkins for DevOps Automation Using Python (CI/CD Pipeline)
+
+GitHub repository: https://github.com/rayna989/Lab10-RaynaMhanna
+
+Contents of the repository:
+- app.py, tests/test_app.py, requirements.txt      (Part 2: Python project + unit test)
+- Jenkinsfile_Rayna_Mhanna                         (Part 3 pipeline, modified in Part 4 with Coverage + Security Scan stages)
+- deploy.py                                        (Part 4: local deployment script)
+- Lab10_Rayna_Mhanna_202404585.docx                (Part 4 report: changes made + Jenkins pipeline output, with screenshots)
+
+Jenkins job: Python-CI-CD (Pipeline script from SCM, branch */main, Script Path: Jenkinsfile_Rayna_Mhanna)
+Build #1 (Part 3): Setup, Lint, Test, Deploy - SUCCESS
+Build #2 (Part 4): Setup, Lint, Test, Coverage, Security Scan, Deploy - SUCCESS
