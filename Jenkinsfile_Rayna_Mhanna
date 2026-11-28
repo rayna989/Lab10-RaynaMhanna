@@ -1,5 +1,6 @@
 // Jenkinsfile_Rayna_Mhanna - Lab 10 (Rayna Mhanna, ID 202404585)
 // Runs on Linux/macOS agents (sh) and Windows agents (bat).
+// Part 4 changes: added Coverage and Security Scan stages, real Deploy stage.
 
 def run(String unixCmd, String winCmd) {
     if (isUnix()) {
@@ -47,11 +48,47 @@ pipeline {
             }
         }
 
+        stage('Coverage') {
+            steps {
+                script {
+                    run(". ${VIRTUAL_ENV}/bin/activate && coverage run -m pytest && coverage report -m --fail-under=80 && coverage html && coverage xml",
+                        "call ${VIRTUAL_ENV}\\Scripts\\activate.bat && coverage run -m pytest && coverage report -m --fail-under=80 && coverage html && coverage xml")
+                }
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'htmlcov/**, coverage.xml', allowEmptyArchive: true
+                }
+            }
+        }
+
+        stage('Security Scan') {
+            steps {
+                script {
+                    // Bandit scans the source code for common security issues.
+                    // The build fails if any issue of MEDIUM severity or higher is found.
+                    run(". ${VIRTUAL_ENV}/bin/activate && bandit -r app.py deploy.py -f txt -o bandit_report.txt --exit-zero && bandit -r app.py deploy.py -ll",
+                        "call ${VIRTUAL_ENV}\\Scripts\\activate.bat && bandit -r app.py deploy.py -f txt -o bandit_report.txt --exit-zero && bandit -r app.py deploy.py -ll")
+                }
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'bandit_report.txt', allowEmptyArchive: true
+                }
+            }
+        }
+
         stage('Deploy') {
             steps {
                 script {
-                    // Deployment logic, e.g., pushing to a remote server
                     echo "Deploying application..."
+                    run(". ${VIRTUAL_ENV}/bin/activate && python deploy.py",
+                        "call ${VIRTUAL_ENV}\\Scripts\\activate.bat && python deploy.py")
+                }
+            }
+            post {
+                success {
+                    archiveArtifacts artifacts: 'deploy_target/**', allowEmptyArchive: true
                 }
             }
         }
